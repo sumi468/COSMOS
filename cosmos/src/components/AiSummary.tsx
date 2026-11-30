@@ -51,9 +51,9 @@ export default function AiSummary({ id }: { id: string }) {
         <span className="text-xs text-cosmos-muted">{summary.tagline}</span>
       </div>
       <div aria-live="polite">
-        {text ? <p className="mt-4 text-[15px] leading-7 text-cosmos-ink whitespace-pre-line">{text}</p> :
+        {text ? <p className="summary-update mt-4 text-[15px] leading-7 text-cosmos-ink whitespace-pre-line">{text}</p> :
           <p className="mt-3 text-sm leading-relaxed text-cosmos-muted">{summary.description}</p>}
-        {loading && <p className="mt-4 text-sm text-cosmos-accent">{summary.preparing}</p>}
+        {loading && <p className="summary-update mt-4 text-sm text-cosmos-accent">{summary.preparing}</p>}
         {error && <p role="alert" className="mt-4 text-sm text-cosmos-warning">{error}</p>}
       </div>
       {!text && <button type="button" onClick={generate} disabled={loading} className="mt-4 primary-button disabled:opacity-50 disabled:cursor-wait">{loading ? summary.generating : error ? copy.retry : summary.generate}</button>}
