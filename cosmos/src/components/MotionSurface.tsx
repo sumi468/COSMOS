@@ -43,7 +43,7 @@ export default function MotionSurface({ children }: { children: ReactNode }) {
     }, { threshold: 0.08 });
 
     surface
-      .querySelectorAll(":scope > header:not(.space-hero), .section-heading, .motion-card:not(.news-preview)")
+      .querySelectorAll(":scope > header:not(.space-hero), .section-heading, .motion-card:not(.news-preview, .event-card, .image-card)")
       .forEach((element) => observer.observe(element));
     if (hero) observer.observe(hero);
     document.addEventListener("visibilitychange", syncAmbient);
