@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import PageShell from "@/components/PageShell";
 import CountdownTicker from "@/components/CountdownTicker";
-import { formatLocalDateTime, launchStatusLabel } from "@/lib/format";
+import { hasLaunchCountdown, launchDateLabel, launchStatusLabel } from "@/lib/format";
 import { getLocalization } from "@/lib/localization";
 import { getUpcomingEventById } from "@/lib/launches";
 
@@ -25,21 +25,23 @@ export default async function EventDetailPage({ params }: { params: { id: string
 
         {event.imageUrl && (
           <div className="relative mt-6 aspect-video rounded-2xl overflow-hidden border border-cosmos-line">
-            <Image src={event.imageUrl} alt="" fill sizes="700px" className="object-cover" />
+            <Image src={event.imageUrl} alt="" fill sizes="(min-width: 768px) 672px, calc(100vw - 40px)" className="object-cover" />
           </div>
         )}
 
-        <div className="mt-6 rounded-2xl border border-cosmos-line bg-cosmos-surface p-5 sm:p-6">
-          <p className="eyebrow text-cosmos-muted">{copy.event.countdown}</p>
-          <div className="mt-2">
-            <CountdownTicker netDate={event.netDate} />
+        {hasLaunchCountdown(event) && (
+          <div className="mt-6 rounded-2xl border border-cosmos-line bg-cosmos-surface p-5 sm:p-6">
+            <p className="eyebrow text-cosmos-muted">{copy.event.countdown}</p>
+            <div className="mt-2">
+              <CountdownTicker netDate={event.netDate} />
+            </div>
           </div>
-        </div>
+        )}
 
         <dl className="mt-4 grid grid-cols-2 gap-4 rounded-2xl border border-cosmos-line bg-cosmos-surface p-5 text-sm sm:p-6">
           <div>
             <dt className="eyebrow text-cosmos-muted">{copy.event.localDate}</dt>
-            <dd className="mt-1 text-cosmos-ink">{formatLocalDateTime(event.netDate, locale)}</dd>
+            <dd className="mt-1 text-cosmos-ink">{launchDateLabel(event, locale)}</dd>
           </div>
           <div>
             <dt className="eyebrow text-cosmos-muted">{copy.common.organization}</dt>

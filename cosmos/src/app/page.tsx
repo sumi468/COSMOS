@@ -75,7 +75,7 @@ async function HomeNews() {
           title={copy.home.stories}
           action={<UpdatedBadge updatedAt={news.updatedAt} stale={news.stale} />}
         />
-        <SourceErrorNotice errors={news.errors} />
+        {featured.length > 0 && <SourceErrorNotice errors={news.errors} />}
         {featured.length > 0 ? (
           <FeaturedNews items={featured} />
         ) : (
@@ -118,7 +118,7 @@ async function HomeSchedule() {
           ))}
         </div>
       ) : (
-        <EmptyState title={copy.home.eventsUnavailable} message={copy.home.noLaunchesInWindow} />
+        <EmptyState title={events.errors.length ? copy.home.eventsUnavailable : copy.upcoming.noLaunches} message={copy.home.noLaunchesInWindow} />
       )}
       <p className="mt-3 text-xs text-cosmos-muted">{copy.upcoming.attribution}</p>
     </>

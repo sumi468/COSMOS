@@ -1,27 +1,17 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ALL_CATEGORIES } from "@/lib/news";
+import { searchHref } from "@/lib/searchParams";
 import { getLocalization } from "@/lib/localization";
-
-function buildHref(base: string, params: Record<string, string | undefined>) {
-  const search = new URLSearchParams();
-  Object.entries(params).forEach(([key, value]) => {
-    if (value && value !== "ALL") search.set(key, value);
-  });
-  const qs = search.toString();
-  return qs ? `${base}?${qs}` : base;
-}
+import type { Agency, NewsCategory } from "@/types/cosmos";
 
 function Chip({ href, active, children }: { href: string; active: boolean; children: ReactNode }) {
   return (
     <Link
       href={href}
+      prefetch={false}
       aria-current={active ? "true" : undefined}
-      className={`motion-control inline-flex min-h-9 shrink-0 items-center rounded-full border px-3.5 text-sm ${
-        active
-          ? "border-cosmos-accent/40 bg-cosmos-accent/10 text-cosmos-accent"
-          : "border-cosmos-line bg-cosmos-surface text-cosmos-muted hover:text-cosmos-ink hover:border-cosmos-accent/35"
-      }`}
+      className="filter-chip"
     >
       {children}
     </Link>
@@ -29,37 +19,37 @@ function Chip({ href, active, children }: { href: string; active: boolean; child
 }
 
 export default function FilterBar({
-  basePath,
   source,
   category,
   query
 }: {
-  basePath: string;
-  source: string;
-  category: string;
+  source?: Agency;
+  category?: NewsCategory;
   query?: string;
 }) {
   const { copy } = getLocalization();
 
   return (
-    <div className="space-y-3">
-      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
-        {(["ALL", "NASA", "JAXA"] as const).map((s) => (
-          <Chip key={s} href={buildHref(basePath, { source: s, category, q: query })} active={source === s}>
-            {s === "ALL" ? copy.common.all : s}
+    <div className="news-filters">
+      <nav aria-label={copy.latest.sourceFilter} className="filter-options">
+        <Chip href={searchHref("/latest", { category, q: query })} active={!source}>{copy.common.all}</Chip>
+        {(["NASA", "JAXA"] as const).map((agency) => (
+          <Chip key={agency} href={searchHref("/latest", { source: agency, category, q: query })} active={source === agency}>
+            {agency}
           </Chip>
         ))}
-      </div>
-      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
-        <Chip href={buildHref(basePath, { source, category: "ALL", q: query })} active={category === "ALL"}>
-          {copy.common.allCategories}
-        </Chip>
-        {ALL_CATEGORIES.map((c) => (
-          <Chip key={c} href={buildHref(basePath, { source, category: c, q: query })} active={category === c}>
-            {copy.category[c]}
-          </Chip>
-        ))}
-      </div>
+      </nav>
+      <details key={category} className="category-filter">
+        <summary><span>{category ? copy.category[category] : copy.common.allCategories}</span></summary>
+        <nav aria-label={copy.latest.categoryFilter} className="filter-options category-options">
+          <Chip href={searchHref("/latest", { source, q: query })} active={!category}>{copy.common.allCategories}</Chip>
+          {ALL_CATEGORIES.map((option) => (
+            <Chip key={option} href={searchHref("/latest", { source, category: option, q: query })} active={category === option}>
+              {copy.category[option]}
+            </Chip>
+          ))}
+        </nav>
+      </details>
     </div>
   );
 }

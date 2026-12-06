@@ -39,9 +39,9 @@ async function UpcomingSchedule() {
         as="h1"
         eyebrow={copy.nav.upcoming}
         title={copy.upcoming.title}
-        action={<UpdatedBadge updatedAt={events.updatedAt} stale={events.stale} />}
+        action={events.items.length > 0 && <UpdatedBadge updatedAt={events.updatedAt} stale={events.stale} />}
       />
-      <SourceErrorNotice errors={events.errors} />
+      {events.items.length > 0 && <SourceErrorNotice errors={events.errors} />}
 
       {events.items.length > 0 ? (
         <div className="mt-6 grid gap-3">
@@ -52,12 +52,13 @@ async function UpcomingSchedule() {
       ) : (
         <div className="mt-6">
           <EmptyState
-            title={copy.upcoming.noLaunches}
+            title={events.errors.length ? copy.home.eventsUnavailable : copy.upcoming.noLaunches}
             message={copy.upcoming.checkSchedules}
+            action={<a href="https://www.nasa.gov/events/" className="secondary-link">{copy.upcoming.nasaSchedule} <span aria-hidden="true">&rarr;</span></a>}
           />
         </div>
       )}
-      <p className="mt-4 text-xs text-cosmos-muted">{copy.upcoming.attribution} {copy.upcoming.localDates}</p>
+      <p className="mt-4 text-xs text-cosmos-muted">{copy.upcoming.attribution} {events.items.some((event) => event.datePrecision === "MIN") && copy.upcoming.localDates}</p>
     </>
   );
 }

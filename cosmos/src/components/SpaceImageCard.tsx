@@ -7,7 +7,7 @@ export default function SpaceImageCard({ image, featured = false }: { image: Spa
   const { locale, copy } = getLocalization();
 
   return (
-    <article className={`motion-card image-card overflow-hidden rounded-2xl border border-cosmos-line ${featured ? "lg:grid lg:grid-cols-[1.4fr_1fr]" : ""}`}>
+    <article className={`motion-card image-card overflow-hidden rounded-2xl border border-cosmos-line ${featured ? "lg:grid lg:grid-cols-[1.4fr_1fr]" : "grid grid-rows-[auto_1fr]"}`}>
       <div className={`relative aspect-[4/3] bg-cosmos-inset ${featured ? "lg:aspect-auto lg:min-h-[22rem]" : ""}`}>
         {image.mediaType === "image" ? (
           <Image
@@ -24,19 +24,24 @@ export default function SpaceImageCard({ image, featured = false }: { image: Spa
           </div>
         )}
       </div>
-      <div className={featured ? "p-5 lg:flex lg:flex-col lg:items-start lg:justify-center lg:p-8" : "p-5"}>
-        <p className="eyebrow text-cosmos-accent">{image.source} &middot; {formatLocalDate(image.date, locale)}</p>
+      <div className={featured ? "p-5 lg:flex lg:flex-col lg:items-start lg:justify-center lg:p-8" : "flex flex-col p-5"}>
+        <p className="eyebrow text-cosmos-accent">
+          {featured && <>{image.source} &middot; </>}
+          <time dateTime={image.date}>{formatLocalDate(image.date, locale)}</time>
+        </p>
         <h3 className={featured ? "editorial-title lead-title mt-2" : "mt-2 font-display text-base font-medium leading-snug"}>{image.title}</h3>
         <p className={`mt-2 text-sm leading-relaxed text-cosmos-muted ${featured ? "line-clamp-6" : "line-clamp-3"}`}>{image.explanation}</p>
         <p className="mt-3 text-xs text-cosmos-muted">{copy.images.credit} &middot; {image.credit}</p>
-        <a
-          href={image.officialUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-cosmos-accent hover:underline"
-        >
-          {copy.images.readSource} &rarr;
-        </a>
+        <div className={featured ? "mt-4" : "mt-auto pt-4"}>
+          <a
+            href={image.officialUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="secondary-link"
+          >
+            {copy.images.readSource} <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
       </div>
     </article>
   );

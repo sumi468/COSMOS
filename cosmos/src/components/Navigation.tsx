@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import CosmosMark from "@/components/CosmosMark";
+import SearchIcon from "@/components/SearchIcon";
 import { usePathname } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
 
@@ -15,8 +16,7 @@ const ITEMS = [
 ] as const;
 
 function isActive(pathname: string, href: string) {
-  if (href === "/") return pathname === "/";
-  return pathname.startsWith(href);
+  return pathname === href || pathname.startsWith(href + "/") || (href === "/latest" && pathname.startsWith("/news/"));
 }
 
 export default function Navigation() {
@@ -25,6 +25,16 @@ export default function Navigation() {
 
   return (
     <>
+      <header className="mobile-masthead md:hidden">
+        <Link href="/" className="space-brand flex items-center gap-2">
+          <CosmosMark />
+          <span className="cosmos-wordmark">COSMOS</span>
+        </Link>
+        <Link href="/search" className="masthead-search" aria-label={copy.nav.search} aria-current={pathname === "/search" ? "page" : undefined}>
+          <SearchIcon />
+        </Link>
+      </header>
+
       {/* Desktop sidebar */}
       <aside className="space-sidebar hidden md:flex md:flex-col md:w-48 lg:w-52 md:shrink-0 md:border-r md:border-cosmos-line md:sticky md:top-0 md:overflow-y-auto md:py-7 md:px-4">
         <Link href="/" className="space-brand flex items-center gap-2.5 px-2 mb-7">
@@ -51,6 +61,10 @@ export default function Navigation() {
             );
           })}
         </nav>
+        <Link href="/search" className="sidebar-search" aria-current={pathname === "/search" ? "page" : undefined}>
+          <SearchIcon />
+          {copy.nav.search}
+        </Link>
         <div className="mt-auto pt-8">
           <p className="sidebar-sources px-2 pt-4 text-xs leading-relaxed text-cosmos-muted">
             {copy.nav.sources}
@@ -64,7 +78,6 @@ export default function Navigation() {
       <nav
         aria-label={copy.nav.label}
         className="space-mobile-nav md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-cosmos-line backdrop-blur"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className="grid grid-cols-6">
           {ITEMS.map(({ href, label, icon: Icon }) => {
@@ -75,7 +88,7 @@ export default function Navigation() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 aria-label={copy.nav[label]}
-                className={`nav-link flex flex-col items-center justify-start gap-1 px-0.5 py-2.5 text-center text-[clamp(0.57rem,2.8vw,0.625rem)] leading-tight whitespace-nowrap ${
+                className={`nav-link flex flex-col items-center justify-center gap-1 px-0.5 py-2.5 text-center text-[clamp(0.57rem,2.8vw,0.625rem)] leading-tight whitespace-nowrap ${
                   active ? "text-cosmos-accent" : "text-cosmos-muted"
                 }`}
               >

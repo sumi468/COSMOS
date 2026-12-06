@@ -140,8 +140,9 @@ interface GalleryCache {
 
 export async function searchNasaImages(query: string, limit = 12): Promise<{ images: SpaceImage[]; error?: string }> {
   try {
+    const params = new URLSearchParams({ q: query, media_type: "image", page_size: String(limit) });
     const res = await fetch(
-      `https://images-api.nasa.gov/search?q=${encodeURIComponent(query)}&media_type=image`,
+      `https://images-api.nasa.gov/search?${params}`,
       { ...fetchCache(3600), signal: AbortSignal.timeout(8_000) }
     );
     if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);

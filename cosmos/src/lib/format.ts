@@ -1,5 +1,6 @@
 import { DEFAULT_LOCALE, type Locale } from "@/lib/language";
 import { messages } from "@/lib/messages";
+import type { UpcomingEvent } from "@/types/cosmos";
 
 // Formatting helpers. All dates are kept as ISO strings from their source
 // feed/API and only formatted for display here — never invented.
@@ -33,7 +34,7 @@ export function updatedLabel(iso: string, locale: Locale = DEFAULT_LOCALE, now: 
   return time.updatedToday;
 }
 
-export function formatLocalDateTime(iso: string, locale: Locale = DEFAULT_LOCALE): string {
+export function formatLocalDateTime(iso: string, locale: Locale = DEFAULT_LOCALE, timeZone?: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleString(locale, {
@@ -43,6 +44,7 @@ export function formatLocalDateTime(iso: string, locale: Locale = DEFAULT_LOCALE
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    timeZone,
     timeZoneName: "short"
   });
 }
@@ -51,6 +53,34 @@ export function formatLocalDate(iso: string, locale: Locale = DEFAULT_LOCALE): s
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
+}
+
+export function launchDateLabel(event: UpcomingEvent, locale: Locale): string {
+  const { netDate, datePrecision } = event;
+  const date = new Date(netDate);
+  const timeZone = "UTC";
+  const year = date.getUTCFullYear();
+
+  switch (datePrecision) {
+    case "MIN":
+      return formatLocalDateTime(netDate, locale, locale === "ja" ? "Asia/Tokyo" : timeZone);
+    case "D":
+    case "DAY":
+      return date.toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric", timeZone });
+    case "M":
+      return date.toLocaleDateString(locale, { year: "numeric", month: "long", timeZone });
+    case "H1":
+    case "H2":
+      return messages[locale].event.yearHalf(year, datePrecision === "H1" ? 1 : 2);
+    case "Y":
+      return date.toLocaleDateString(locale, { year: "numeric", timeZone });
+    default:
+      return messages[locale].event.dateUnconfirmed;
+  }
+}
+
+export function hasLaunchCountdown(event: UpcomingEvent): boolean {
+  return event.datePrecision === "MIN" && event.status === "Go for Launch";
 }
 
 const japaneseLaunchStatuses = new Map([
