@@ -7,8 +7,8 @@ export default function SpaceImageCard({ image, featured = false }: { image: Spa
   const { locale, copy } = getLocalization();
 
   return (
-    <article className={`motion-card image-card overflow-hidden rounded-2xl border border-cosmos-line ${featured ? "lg:grid lg:grid-cols-[1.4fr_1fr]" : "grid grid-rows-[auto_1fr]"}`}>
-      <div className={`relative aspect-[4/3] bg-cosmos-inset ${featured ? "lg:aspect-auto lg:min-h-[22rem]" : ""}`}>
+    <article className={`motion-card image-card min-w-0 overflow-hidden rounded-2xl border border-cosmos-line ${featured ? "lg:grid lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" : "grid grid-cols-1 grid-rows-[auto_1fr]"}`}>
+      <div className={`relative aspect-[4/3] w-full bg-cosmos-inset ${featured ? "lg:aspect-auto lg:min-h-[22rem]" : ""}`}>
         {image.mediaType === "image" ? (
           <Image
             src={image.imageUrl}
@@ -24,7 +24,7 @@ export default function SpaceImageCard({ image, featured = false }: { image: Spa
           </div>
         )}
       </div>
-      <div className={featured ? "p-5 lg:flex lg:flex-col lg:items-start lg:justify-center lg:p-8" : "flex flex-col p-5"}>
+      <div className={`min-w-0 p-5 [overflow-wrap:anywhere] ${featured ? "lg:flex lg:flex-col lg:items-start lg:justify-center lg:p-8" : "flex flex-col"}`}>
         <p className="eyebrow text-cosmos-accent">
           {featured && <>{image.source} &middot; </>}
           <time dateTime={image.date}>{formatLocalDate(image.date, locale)}</time>
