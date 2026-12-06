@@ -67,7 +67,8 @@ export interface UpcomingEvent {
   agency: Agency | "International" | "Commercial";
   kind: EventKind;
   netDate: string; // ISO 8601 "No Earlier Than" date/time, UTC
-  status: string; // e.g. "Go", "TBD", "Hold"
+  datePrecision?: string; // Launch Library precision code, such as MIN or M
+  status: string; // The status name from Launch Library
   description: string;
   officialUrl: string;
   imageUrl?: string;

@@ -13,11 +13,10 @@ const BASE_URL = "https://ll.thespacedevs.com/2.2.0";
 const CACHE_KEY = "upcoming-events";
 const REVALIDATE_SECONDS = 1800; // launch schedules move slowly; be polite to a free API
 
-function mapAgency(name: string): Agency | "International" | "Commercial" {
-  const n = name.toLowerCase();
-  if (n.includes("nasa")) return "NASA";
-  if (n.includes("jaxa")) return "JAXA";
-  return "Commercial";
+function mapAgency(name?: string | null): Agency | undefined {
+  const provider = name?.trim().toLowerCase();
+  if (provider === "nasa" || provider === "national aeronautics and space administration") return "NASA";
+  if (provider === "jaxa" || provider === "japan aerospace exploration agency") return "JAXA";
 }
 
 function kindFromName(name: string, missionType?: string): EventKind {
@@ -50,21 +49,19 @@ export async function getUpcomingEvents(): Promise<FetchResult<UpcomingEvent>> {
       try {
         const launches = await fetchLaunches(agencyQuery);
         for (const launch of launches) {
-          if (seenIds.has(launch.id)) continue;
-          const providerName: string = launch.launch_service_provider?.name ?? agencyQuery;
-          const agency = mapAgency(providerName);
-          // Keep only launches actually tied to NASA or JAXA, since the
-          // text search can surface unrelated commercial launches too.
-          if (agency !== "NASA" && agency !== "JAXA") continue;
-          seenIds.add(launch.id);
-          const net: string = launch.net ?? launch.window_start;
-          if (!net) continue;
+          const id = launch.id ?? launch.slug;
+          const agency = mapAgency(launch.launch_service_provider?.name);
+          const timestamp = Date.parse(launch.net ?? launch.window_start);
+          if (!id || !agency || seenIds.has(id) || !Number.isFinite(timestamp)) continue;
+
+          seenIds.add(id);
           collected.push({
-            id: encodeId(launch.id ?? launch.slug ?? launch.name),
+            id: encodeId(id),
             title: launch.name ?? "Untitled launch",
             agency,
             kind: kindFromName(launch.name ?? "", launch.mission?.type),
-            netDate: new Date(net).toISOString(),
+            netDate: new Date(timestamp).toISOString(),
+            datePrecision: launch.net_precision?.abbrev,
             status: launch.status?.name ?? "TBD",
             description:
               launch.mission?.description ??

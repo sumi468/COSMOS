@@ -10,6 +10,7 @@ const en = {
     images: "Images",
     settings: "Settings",
     label: "Main navigation",
+    search: "Search",
     sources: "NASA & JAXA official feeds.",
     independent: "Not affiliated with either agency."
   },
@@ -19,6 +20,7 @@ const en = {
   },
   common: {
     all: "ALL",
+    skipToContent: "Skip to content",
     allCategories: "All categories",
     search: "Search",
     searchPlaceholder: "Search ISS, Artemis, H3, James Webb…",
@@ -61,6 +63,14 @@ const en = {
   },
   latest: {
     title: "All NASA & JAXA news",
+    searchPlaceholder: "Search news",
+    sourceFilter: "Filter by source",
+    categoryFilter: "Filter by category",
+    clearFilters: "Clear filters",
+    pagination: "News pages",
+    previous: "Previous",
+    next: "Next",
+    results: (start: number, end: number, total: number) => `${start}–${end} of ${total} stories`,
     noMatches: "No matching stories",
     filterHint: "Try a different filter combination.",
     queryHint: (query: string) => 'Nothing found for "' + query + '". Try a different term or clear the filters.'
@@ -89,17 +99,20 @@ const en = {
     relatedNews: "Related news"
   },
   upcoming: {
-    title: "What's next in space",
-    noLaunches: "No confirmed NASA or JAXA launches found",
-    checkSchedules: "Check back soon, or visit the official launch schedules directly.",
+    title: "Upcoming launches",
+    noLaunches: "No upcoming NASA or JAXA launches listed",
+    checkSchedules: "Check back for updates or see NASA’s official events calendar.",
+    nasaSchedule: "NASA events calendar",
     attribution: "Launch data provided by The Space Devs via Launch Library 2 (thespacedevs.com).",
-    localDates: "Dates are shown in your local time."
+    localDates: "Times are shown in UTC when available."
   },
   event: {
     back: "Back to Upcoming",
     label: "Event",
     countdown: "Countdown",
-    localDate: "Date (local)",
+    localDate: "Scheduled date",
+    dateUnconfirmed: "Date to be announced",
+    yearHalf: (year: number, half: 1 | 2) => `${half === 1 ? "First" : "Second"} half of ${year}`,
     kind: "Type",
     location: "Location",
     description: "Description",
@@ -110,6 +123,10 @@ const en = {
   },
   images: {
     title: "Space Images",
+    searchPlaceholder: "Search NASA images",
+    topicsLabel: "Image topics",
+    topics: { nebula: "Nebulae", galaxy: "Galaxies", moon: "The Moon", mars: "Mars" },
+    clearSearch: "Back to the gallery",
     pictureOfDay: "Latest Astronomy Picture",
     apodUnavailable: "Couldn’t load NASA’s latest astronomy picture.",
     savedImage: "Showing the last saved image.",
@@ -149,6 +166,7 @@ const en = {
     launchLibrary: "Launch Library 2 by The Space Devs (API)"
   },
   sourceErrors: {
+    feedsPartial: (agencies: string) => `Some ${agencies} updates are delayed.`,
     news: (agency: string, feed: string) => "Couldn’t load " + agency + " news (" + feed + ")",
     events: (agency: string) => "Couldn’t load upcoming " + agency + " events"
   },
@@ -213,6 +231,7 @@ const ja: typeof en = {
     images: "画像",
     settings: "設定",
     label: "メインメニュー",
+    search: "検索",
     sources: "情報源はNASAとJAXAの公式フィードです。",
     independent: "COSMOSは独立したアプリです。"
   },
@@ -222,6 +241,7 @@ const ja: typeof en = {
   },
   common: {
     all: "すべて",
+    skipToContent: "本文へ移動",
     allCategories: "すべてのカテゴリ",
     search: "検索",
     searchPlaceholder: "ISS、アルテミス、H3、ジェイムズ・ウェッブなどを検索",
@@ -264,6 +284,14 @@ const ja: typeof en = {
   },
   latest: {
     title: "NASAとJAXAのニュース",
+    searchPlaceholder: "ニュースを検索",
+    sourceFilter: "機関で絞り込み",
+    categoryFilter: "カテゴリで絞り込み",
+    clearFilters: "絞り込みを解除",
+    pagination: "ニュースのページ",
+    previous: "前へ",
+    next: "次へ",
+    results: (start: number, end: number, total: number) => `全${total}件のうち ${start}〜${end}件`,
     noMatches: "条件に一致するニュースがありません",
     filterHint: "絞り込み条件を変えてお試しください。",
     queryHint: (query: string) => "「" + query + "」に一致するニュースがありません。検索語や絞り込み条件を変えてお試しください。"
@@ -292,17 +320,20 @@ const ja: typeof en = {
     relatedNews: "関連ニュース"
   },
   upcoming: {
-    title: "今後の宇宙イベント",
-    noLaunches: "確定したNASAまたはJAXAの打ち上げ予定がありません",
-    checkSchedules: "しばらくしてから確認するか、公式の打ち上げスケジュールをご覧ください。",
+    title: "今後の打ち上げ予定",
+    noLaunches: "NASA・JAXAの打ち上げ予定は現在ありません",
+    checkSchedules: "最新情報はNASAの公式イベントカレンダーでも確認できます。",
+    nasaSchedule: "NASA公式カレンダー",
     attribution: "打ち上げデータ提供元はThe Space DevsのLaunch Library 2（thespacedevs.com）です。",
-    localDates: "日時は現地時間で表示しています。"
+    localDates: "時刻は日本標準時（JST）で表示します。"
   },
   event: {
     back: "予定一覧に戻る",
     label: "イベント",
     countdown: "カウントダウン",
-    localDate: "日時（現地時間）",
+    localDate: "打ち上げ予定",
+    dateUnconfirmed: "日時未定",
+    yearHalf: (year: number, half: 1 | 2) => `${year}年${half === 1 ? "上半期" : "下半期"}`,
     kind: "種類",
     location: "場所",
     description: "概要",
@@ -313,6 +344,10 @@ const ja: typeof en = {
   },
   images: {
     title: "宇宙の画像",
+    searchPlaceholder: "NASAの画像を検索",
+    topicsLabel: "画像のテーマ",
+    topics: { nebula: "星雲", galaxy: "銀河", moon: "月", mars: "火星" },
+    clearSearch: "ギャラリーに戻る",
     pictureOfDay: "最新の天体写真",
     apodUnavailable: "NASAの最新の天体写真を取得できませんでした。",
     savedImage: "前回保存した画像を表示しています。",
@@ -352,6 +387,7 @@ const ja: typeof en = {
     launchLibrary: "The Space DevsのLaunch Library 2（API）"
   },
   sourceErrors: {
+    feedsPartial: (agencies: string) => `${agencies}の情報の一部が更新されていません。`,
     news: (agency: string, feed: string) => agency + "の最新情報を取得できませんでした（" + feed + "）",
     events: (agency: string) => agency + "の今後のイベントを取得できませんでした"
   },

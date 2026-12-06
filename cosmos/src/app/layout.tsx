@@ -72,9 +72,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             newsError: { loadFailed: copy.news.loadFailed, retryHint: copy.news.retryHint, back: copy.news.back }
           }}
         >
-          <div className="flex">
+          <a href="#main-content" className="skip-link">{copy.common.skipToContent}</a>
+          <div className="md:flex">
             <Navigation />
-            <main className="flex-1 min-w-0 pb-24 md:pb-0">{children}</main>
+            <main id="main-content" tabIndex={-1} className="main-content min-w-0 md:flex-1">{children}</main>
           </div>
         </LanguageProvider>
         <ServiceWorkerRegister />

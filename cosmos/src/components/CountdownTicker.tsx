@@ -11,9 +11,9 @@ export default function CountdownTicker({ netDate, compact = false }: { netDate:
 
   useEffect(() => {
     setNow(new Date());
-    const interval = setInterval(() => setNow(new Date()), 1000);
+    const interval = setInterval(() => setNow(new Date()), compact ? 60_000 : 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [compact]);
 
   // Render a stable, non-ticking placeholder on the server / first paint
   // to avoid hydration mismatches, then take over client-side.
@@ -29,7 +29,9 @@ export default function CountdownTicker({ netDate, compact = false }: { netDate:
   if (compact) {
     return (
       <span className="font-mono tabular-nums text-cosmos-teal">
-        T&minus;{c.days}{units.days} {String(c.hours).padStart(2, "0")}{units.hours}
+        T&minus;{c.days > 0
+          ? `${c.days}${units.days} ${String(c.hours).padStart(2, "0")}${units.hours}`
+          : `${c.hours}${units.hours} ${String(c.minutes).padStart(2, "0")}${units.minutes}`}
       </span>
     );
   }
