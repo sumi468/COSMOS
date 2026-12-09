@@ -8,7 +8,7 @@ const nextConfig = {
   experimental: {
     // The Node worker loads Bergamot and its WASM files outside the JS bundle.
     outputFileTracingIncludes: Object.fromEntries(
-      ["/", "/latest", "/search", "/news/*", "/missions/*"].map((route) => [
+      ["/", "/latest", "/search", "/images", "/news/*", "/missions/*"].map((route) => [
         route,
         [
           "./src/lib/translationWorker.mjs",

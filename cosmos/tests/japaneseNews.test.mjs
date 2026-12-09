@@ -1,9 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import ts from "typescript";
+import { summaryModule } from "./summaryModule.mjs";
 
-const source = (await readFile(new URL("../src/lib/japaneseNews.ts", import.meta.url), "utf8"))
+const japaneseTextUrl = await summaryModule("lib/japaneseText.ts", (source) => source.replace(
+  'import { translateJapanese } from "@/lib/translateJapanese";',
+  `const translateJapanese = async (text) => {
+    if (text === "Temporarily unavailable") throw new Error("worker interrupted");
+    if (text === "NGC 7293") return text;
+    if (text === "The Helix Nebula") return "らせん星雲";
+    if (text === "The image shows a cloud of gas.") return "この画像にはガスの雲が写っています。";
+    return "国際宇宙ステーションの観測";
+  };`
+));
+const { getJapaneseText } = await import(japaneseTextUrl);
+
+const japaneseNewsUrl = await summaryModule("lib/japaneseNews.ts", (source) => source
   .replace('import { cache } from "react";', 'const cache = (fn) => fn;')
   .replace('import { fetchJapaneseJaxaFeed } from "@/lib/jaxa";', `const fetchJapaneseJaxaFeed = async () => [{
     title: "月探査機の運用を開始",
@@ -13,14 +24,9 @@ const source = (await readFile(new URL("../src/lib/japaneseNews.ts", import.meta
   .replace('import { filterNews, type NewsFilters } from "@/lib/news";', `const filterNews = (items, filters) => items.filter(item =>
     (!filters.source || item.source === filters.source) && (!filters.query || item.title.includes(filters.query))
   );`)
-  .replace('import { translateJapanese } from "@/lib/translateJapanese";', `const translateJapanese = async (text) => {
-    if (text === "Temporarily unavailable") throw new Error("worker interrupted");
-    return "国際宇宙ステーションの観測";
-  };`);
-const { outputText } = ts.transpileModule(source, {
-  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 }
-});
-const { getJapaneseNewsText, filterLocalizedNews } = await import("data:text/javascript;base64," + Buffer.from(outputText).toString("base64"));
+  .replace('"@/lib/japaneseText"', JSON.stringify(japaneseTextUrl))
+);
+const { getJapaneseNewsText, filterLocalizedNews } = await import(japaneseNewsUrl);
 
 const jaxa = {
   id: "jaxa",
@@ -67,4 +73,18 @@ test("Japanese headline search preserves agency filters and English searches", a
   assert.deepEqual(await filterLocalizedNews(items, { query: "国際宇宙", source: "JAXA" }, "ja"), []);
   assert.deepEqual(await filterLocalizedNews(items, { query: "International Space Station" }, "ja"), [nasa]);
   assert.deepEqual(await filterLocalizedNews(items, { query: "月探査機" }, "en"), []);
+});
+
+
+test("localizes photo captions and preserves catalog identifiers and empty descriptions", async () => {
+  assert.deepEqual(await getJapaneseText("The Helix Nebula"), {
+    text: "らせん星雲", language: "ja", translated: true
+  });
+  assert.deepEqual(await getJapaneseText("The image shows a cloud of gas."), {
+    text: "この画像にはガスの雲が写っています。", language: "ja", translated: true
+  });
+  assert.deepEqual(await getJapaneseText("NGC 7293"), {
+    text: "NGC 7293", language: "en", translated: false
+  });
+  assert.equal(await getJapaneseText(" "), null);
 });

@@ -90,7 +90,7 @@ function getWorker() {
     if (workerPromise !== starting) return;
     workerPromise = undefined;
     retryAfter = Date.now() + 30_000;
-    console.warn("[COSMOS] Japanese news translation unavailable:", error.message);
+    console.warn("[COSMOS] Japanese translation unavailable:", error.message);
   };
   const starting = startWorker(reset).catch((error) => {
     reset(error instanceof Error ? error : new Error("Could not start the translation worker."));
@@ -110,7 +110,7 @@ async function runTranslation(text: string): Promise<string> {
   }]);
   const translated = Array.isArray(result) ? result[0]?.target?.text : undefined;
   if (typeof translated !== "string" || !translated.trim()) {
-    throw new Error("The article translation was empty.");
+    throw new Error("The translation was empty.");
   }
   return translated.trim();
 }

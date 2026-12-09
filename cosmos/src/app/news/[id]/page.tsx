@@ -8,7 +8,8 @@ import NewsText from "@/components/NewsText";
 import { formatLocalDateTime, relativeTime } from "@/lib/format";
 import { getAllNews } from "@/lib/news";
 import { getLocalization } from "@/lib/localization";
-import { getJapaneseJaxaRelease, isJapaneseText } from "@/lib/japaneseNews";
+import { getJapaneseJaxaRelease } from "@/lib/japaneseNews";
+import { isJapaneseText } from "@/lib/japaneseText";
 
 export const revalidate = 300;
 

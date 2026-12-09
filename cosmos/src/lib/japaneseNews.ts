@@ -3,20 +3,10 @@ import { fetchJapaneseJaxaFeed } from "@/lib/jaxa";
 import type { FeedEntry } from "@/lib/rss";
 import { filterNews, type NewsFilters } from "@/lib/news";
 import type { Locale } from "@/lib/language";
-import { translateJapanese } from "@/lib/translateJapanese";
+import { getJapaneseText, hasJapanese } from "@/lib/japaneseText";
 import type { NewsItem } from "@/types/cosmos";
 
 export type NewsTextField = "title" | "summary";
-
-export function hasJapanese(text: string): boolean {
-  return /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u.test(text);
-}
-
-export function isJapaneseText(text: string): boolean {
-  const japanese = text.match(/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/gu)?.length ?? 0;
-  const latin = text.match(/\p{Script=Latin}/gu)?.length ?? 0;
-  return japanese > 0 && latin <= japanese * 2;
-}
 
 function jaxaReleaseId(link: string): string | undefined {
   const match = /^https:\/\/(?:www|global)\.jaxa\.jp\/press\/\d{4}\/\d{2}\/(\d{8}-\d+)(?:_[ej])?\.html(?:[?#].*)?$/i.exec(link);
@@ -48,17 +38,7 @@ export async function getJapaneseNewsText(item: NewsItem, field: NewsTextField) 
     return { text: originalJapanese, language: "ja", translated: false } as const;
   }
 
-  const text = item[field].trim();
-  if (!text) return null;
-  if (isJapaneseText(text)) return { text, language: "ja", translated: false } as const;
-
-  try {
-    const result = await translateJapanese(text);
-    if (hasJapanese(result)) return { text: result, language: "ja", translated: true } as const;
-  } catch {
-    // Keep the source text readable if the model is temporarily unavailable.
-  }
-  return { text, language: "en", translated: false } as const;
+  return getJapaneseText(item[field]);
 }
 
 export async function filterLocalizedNews(items: NewsItem[], filters: NewsFilters, locale: Locale) {
