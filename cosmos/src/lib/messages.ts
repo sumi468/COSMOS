@@ -29,6 +29,7 @@ const en = {
     organization: "Organization",
     status: "Status",
     target: "Target",
+    machineTranslation: "Machine translation",
     loading: "Loading…"
   },
   hero: {
@@ -87,7 +88,6 @@ const en = {
       "Published via " + feed + ". COSMOS shows a short excerpt. Read the full article on " + source + "’s own site.",
     readArticle: "Read official article",
     showOriginal: "Show original headline and excerpt",
-    machineTranslation: "Machine translation",
     readJapanese: "Read the full article in Japanese",
     readGoogleTranslation: "Read in Japanese via Google Translate"
   },
@@ -137,6 +137,8 @@ const en = {
     searchHint: "Try a different search term.",
     videoNotice: "Today’s NASA feature is a video. View it at the official source below.",
     credit: "Credit",
+    photoAlt: "NASA space image",
+    translating: "Translating photo details…",
     readSource: "Read official source"
   },
   search: {
@@ -250,6 +252,7 @@ const ja: typeof en = {
     organization: "機関",
     status: "ステータス",
     target: "目的地",
+    machineTranslation: "機械翻訳",
     loading: "読み込み中…"
   },
   hero: {
@@ -308,7 +311,6 @@ const ja: typeof en = {
       feed + "で配信された記事です。全文は" + source + "の公式サイトでご覧いただけます。",
     readArticle: "公式記事を読む",
     showOriginal: "見出しと抜粋の原文を表示",
-    machineTranslation: "機械翻訳",
     readJapanese: "全文を日本語で読む",
     readGoogleTranslation: "全文を日本語で読む（Google 翻訳）"
   },
@@ -358,6 +360,8 @@ const ja: typeof en = {
     searchHint: "別の検索語でお試しください。",
     videoNotice: "今日のNASAの特集は動画です。下記の公式ページから視聴できます。",
     credit: "クレジット",
+    photoAlt: "NASAの宇宙画像",
+    translating: "写真のタイトルと説明を翻訳中…",
     readSource: "公式ページを見る"
   },
   search: {

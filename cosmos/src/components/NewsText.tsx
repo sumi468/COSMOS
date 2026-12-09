@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { getLocalization } from "@/lib/localization";
-import { getJapaneseNewsText, isJapaneseText, type NewsTextField } from "@/lib/japaneseNews";
+import { getJapaneseNewsText, type NewsTextField } from "@/lib/japaneseNews";
+import { isJapaneseText } from "@/lib/japaneseText";
 import { previewText } from "@/lib/text";
 import type { NewsItem } from "@/types/cosmos";
 
@@ -27,7 +28,7 @@ export default function NewsText({ item, field, previewLength, showTranslationLa
         item={item}
         field={field}
         previewLength={previewLength}
-        label={showTranslationLabel ? copy.news.machineTranslation : undefined}
+        label={showTranslationLabel ? copy.common.machineTranslation : undefined}
         fallback={fallback}
       />
     </Suspense>
