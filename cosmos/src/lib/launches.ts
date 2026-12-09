@@ -1,7 +1,7 @@
 import { encodeId } from "@/lib/id";
 import { getLastGood, setLastGood } from "@/lib/cache";
 import { fetchCache } from "@/lib/fetchPolicy";
-import type { Agency, EventKind, FetchResult, SourceFetchError, UpcomingEvent } from "@/types/cosmos";
+import type { Agency, EventKind, FetchResult, LaunchWebcast, SourceFetchError, UpcomingEvent } from "@/types/cosmos";
 
 // Launch Library 2 (https://ll.thespacedevs.com) is a free, key-free,
 // community-maintained public database of rocket launches and space
@@ -28,11 +28,39 @@ function kindFromName(name: string, missionType?: string): EventKind {
   return "Launch";
 }
 
+type LaunchVideo = {
+  url?: unknown;
+  priority?: number;
+  type?: { name?: string };
+  language?: { code?: string };
+  end_time?: string;
+};
+
+function officialWebcasts(videos: LaunchVideo[] | null | undefined): LaunchWebcast[] {
+  if (!Array.isArray(videos)) return [];
+
+  return videos.flatMap((video) => {
+    if (video?.type?.name !== "Official Webcast" || typeof video.url !== "string") return [];
+    const url = URL.canParse(video.url) ? new URL(video.url) : undefined;
+    if (url?.protocol !== "https:" || url.username || url.password) return [];
+
+    const language = video.language?.code;
+    const endTime = Date.parse(video.end_time ?? "");
+    return [{
+      url: url.href,
+      language: language === "jp" ? "ja" : language,
+      endTime: Number.isFinite(endTime) ? endTime : undefined,
+      priority: video.priority ?? Number.MAX_SAFE_INTEGER
+    }];
+  }).sort((a, b) => a.priority - b.priority)
+    .map(({ url, language, endTime }) => ({ url, language, endTime }));
+}
+
 async function fetchLaunches(agencySearch: string): Promise<any[]> {
   const key = process.env.LAUNCH_LIBRARY_API_KEY;
   const headers: Record<string, string> = {};
   if (key) headers.Authorization = `Token ${key}`;
-  const url = `${BASE_URL}/launch/upcoming/?search=${encodeURIComponent(agencySearch)}&limit=15&mode=normal`;
+  const url = `${BASE_URL}/launch/upcoming/?search=${encodeURIComponent(agencySearch)}&limit=15&mode=detailed`;
   const res = await fetch(url, { headers, ...fetchCache(REVALIDATE_SECONDS), signal: AbortSignal.timeout(8_000) });
   if (!res.ok) throw new Error(`Launch Library responded ${res.status}`);
   const data = await res.json();
@@ -62,6 +90,7 @@ export async function getUpcomingEvents(): Promise<FetchResult<UpcomingEvent>> {
             kind: kindFromName(launch.name ?? "", launch.mission?.type),
             netDate: new Date(timestamp).toISOString(),
             datePrecision: launch.net_precision?.abbrev,
+            windowEnd: launch.window_end ?? undefined,
             status: launch.status?.name ?? "TBD",
             description:
               launch.mission?.description ??
@@ -70,7 +99,8 @@ export async function getUpcomingEvents(): Promise<FetchResult<UpcomingEvent>> {
               ? `https://thespacedevs.com/launch/${launch.slug}`
               : "https://ll.thespacedevs.com",
             imageUrl: launch.image,
-            location: [launch.pad?.name, launch.pad?.location?.name].filter(Boolean).join(", ")
+            location: [launch.pad?.name, launch.pad?.location?.name].filter(Boolean).join(", "),
+            webcasts: officialWebcasts(launch.vidURLs)
           });
         }
       } catch {

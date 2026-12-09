@@ -3,6 +3,7 @@ import Link from "next/link";
 import AgencyLabel from "@/components/AgencyLabel";
 import PageShell from "@/components/PageShell";
 import CountdownTicker from "@/components/CountdownTicker";
+import LaunchActions from "@/components/LaunchActions";
 import LaunchArtwork from "@/components/LaunchArtwork";
 import styles from "@/components/ProgramView.module.css";
 import { hasLaunchCountdown, launchDateLabel, launchStatusLabel } from "@/lib/format";
@@ -51,9 +52,11 @@ export default async function EventDetailPage({ params }: { params: { id: string
                 <CountdownTicker netDate={event.netDate} />
               </div>
             )}
-            <a href={event.officialUrl} target="_blank" rel="noopener noreferrer" className="primary-button motion-control">
-              {copy.event.details} <span className={"action-arrow " + styles.arrow} aria-hidden="true" />
-            </a>
+            <LaunchActions event={event}>
+              <a href={event.officialUrl} target="_blank" rel="noopener noreferrer" className="secondary-link">
+                {copy.event.details} <span className={"action-arrow " + styles.arrow} aria-hidden="true" />
+              </a>
+            </LaunchActions>
           </div>
           <LaunchArtwork event={event} />
         </div>

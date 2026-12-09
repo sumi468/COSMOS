@@ -61,6 +61,12 @@ export interface Mission {
 
 export type EventKind = "Launch" | "Spacewalk" | "Docking" | "Flyby" | "Landing" | "Milestone";
 
+export interface LaunchWebcast {
+  url: string;
+  language?: string;
+  endTime?: number; // Milliseconds since the Unix epoch, when supplied
+}
+
 export interface UpcomingEvent {
   id: string;
   title: string;
@@ -68,11 +74,13 @@ export interface UpcomingEvent {
   kind: EventKind;
   netDate: string; // ISO 8601 "No Earlier Than" date/time, UTC
   datePrecision?: string; // Launch Library precision code, such as MIN or M
+  windowEnd?: string;
   status: string; // The status name from Launch Library
   description: string;
   officialUrl: string;
   imageUrl?: string;
   location?: string;
+  webcasts?: LaunchWebcast[];
 }
 
 export interface SourceFetchError {

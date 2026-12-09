@@ -5,6 +5,7 @@ import LoadingState from "@/components/LoadingState";
 import PageShell, { SectionHeading } from "@/components/PageShell";
 import CountdownTicker from "@/components/CountdownTicker";
 import EventCard from "@/components/EventCard";
+import LaunchActions from "@/components/LaunchActions";
 import LaunchArtwork from "@/components/LaunchArtwork";
 import UpdatedBadge from "@/components/UpdatedBadge";
 import { SourceErrorNotice } from "@/components/EmptyState";
@@ -100,9 +101,11 @@ function NextLaunch({ event }: { event: UpcomingEvent }) {
         <h2 id="next-launch" className={"editorial-title " + styles.leadTitle}>{event.title.replace(" | ", " · ")}</h2>
         <p className={styles.launchDate}>{launchDateLabel(event, locale)}</p>
         {countdown && <LaunchCountdown netDate={event.netDate} label={copy.event.countdown} />}
-        <Link href={"/upcoming/" + event.id} className="primary-button motion-control">
-          {copy.upcoming.viewEvent} <span className={"action-arrow " + styles.arrow} aria-hidden="true" />
-        </Link>
+        <LaunchActions event={event}>
+          <Link href={"/upcoming/" + event.id} className="secondary-link">
+            {copy.upcoming.viewEvent} <span className={"action-arrow " + styles.arrow} aria-hidden="true" />
+          </Link>
+        </LaunchActions>
       </div>
       <LaunchArtwork />
     </section>
