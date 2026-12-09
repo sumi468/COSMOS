@@ -2,6 +2,11 @@ import { hasLaunchCountdown } from "@/lib/format";
 import type { UpcomingEvent } from "@/types/cosmos";
 
 const DEFAULT_SLOT_MS = 30 * 60 * 1000;
+const COSMOS_ORIGIN = new URL("https://cosmos-rose-ten.vercel.app");
+
+function launchDetailsUrl(event: UpcomingEvent): string {
+  return new URL(`/upcoming/${encodeURIComponent(event.id)}`, COSMOS_ORIGIN).href;
+}
 
 function utcTimestamp(time: number): string {
   return new Date(time).toISOString().replace(/\.\d{3}Z$/, "Z");
@@ -23,7 +28,7 @@ export function launchCalendarTimes(event: UpcomingEvent, now = Date.now()) {
 type CalendarTimes = NonNullable<ReturnType<typeof launchCalendarTimes>>;
 
 function eventDetails(event: UpcomingEvent): string {
-  return `${event.description}\n\n${event.officialUrl}`;
+  return `${event.description}\n\n${launchDetailsUrl(event)}`;
 }
 
 export function googleLaunchCalendarUrl(event: UpcomingEvent, times: CalendarTimes): string {
@@ -82,14 +87,14 @@ export function launchCalendarFile(event: UpcomingEvent, times: CalendarTimes, n
     "VERSION:2.0",
     "PRODID:-//COSMOS//Launch Schedule//EN",
     "BEGIN:VEVENT",
-    `UID:${event.id}@cosmos-rose-ten.vercel.app`,
+    `UID:${event.id}@${COSMOS_ORIGIN.hostname}`,
     `DTSTAMP:${calendarTimestamp(now)}`,
     `DTSTART:${calendarTimestamp(times.start)}`,
     `DTEND:${calendarTimestamp(times.end)}`,
     `SUMMARY:${escapeCalendarText(event.title)}`,
-    `DESCRIPTION:${escapeCalendarText(event.description)}`,
+    `DESCRIPTION:${escapeCalendarText(eventDetails(event))}`,
     ...(event.location ? [`LOCATION:${escapeCalendarText(event.location)}`] : []),
-    `URL:${new URL(event.officialUrl).href}`,
+    `URL:${launchDetailsUrl(event)}`,
     "END:VEVENT",
     "END:VCALENDAR"
   ];

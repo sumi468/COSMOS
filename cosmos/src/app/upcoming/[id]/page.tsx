@@ -54,7 +54,7 @@ export default async function EventDetailPage({ params }: { params: { id: string
             )}
             <LaunchActions event={event}>
               <a href={event.officialUrl} target="_blank" rel="noopener noreferrer" className="secondary-link">
-                {copy.event.details} <span className={"action-arrow " + styles.arrow} aria-hidden="true" />
+                {copy.event.agencySchedule(copy.agency[event.agency])} <span className={"action-arrow " + styles.arrow} aria-hidden="true" />
               </a>
             </LaunchActions>
           </div>
