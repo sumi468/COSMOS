@@ -6,6 +6,14 @@ const providers = {
   NASA: "National Aeronautics and Space Administration",
   JAXA: "Japan Aerospace Exploration Agency"
 };
+const completedLaunch = {
+  id: "0e16926f-0adb-421d-96cc-ed32563a2c6f",
+  name: "SLS Block 1 | Artemis II",
+  net: "2026-04-01T22:35:12Z",
+  net_precision: { abbrev: "MIN" },
+  status: { name: "Launch Successful" },
+  launch_service_provider: { name: providers.NASA }
+};
 const records = {
   NASA: [
     {
@@ -21,7 +29,7 @@ const records = {
   ],
   JAXA: [
     {
-      id: "epsilon",
+      id: "cb0c27fd-496c-4f74-aa04-9c0e5af33e3c",
       name: "Epsilon S | Demo Flight",
       net: "2027-02-01T03:30:00Z",
       window_end: "2027-02-01T08:00:00Z",
@@ -48,11 +56,14 @@ const resolveLib = (source) => {
   for (const [specifier, url] of lib) source = source.replaceAll(specifier, url);
   return source;
 };
-const { getUpcomingEvents } = await import(await summaryModule("lib/launches.ts", (source) =>
+const { getUpcomingEvents, getUpcomingEventById } = await import(await summaryModule("lib/launches.ts", (source) =>
   resolveLib(source) + `
 const testRecords = ${JSON.stringify(records)};
 const fetch = async (url) => {
-  const params = new URL(url).searchParams;
+  const archived = ${JSON.stringify(completedLaunch)};
+  const { pathname, searchParams: params } = new URL(url);
+  if (pathname === "/2.2.0/launch/" + archived.id + "/") return Response.json(archived);
+  if (pathname !== "/2.2.0/launch/upcoming/") return new Response(null, { status: 404 });
   if (params.get("mode") !== "detailed") return new Response(null, { status: 400 });
   return Response.json({ results: testRecords[params.get("search")] });
 };
@@ -68,6 +79,18 @@ test("retains launches with the feed's full agency names and skips invalid or un
   const result = await getUpcomingEvents();
   assert.deepEqual(result.items.map(({ agency, datePrecision }) => [agency, datePrecision]), [["JAXA", "MIN"], ["NASA", "M"]]);
   assert.deepEqual(result.errors, []);
+});
+
+test("saved launch links resolve after the launch leaves the upcoming feed", async () => {
+  const archivedId = Buffer.from(completedLaunch.id).toString("base64url");
+  const { items } = await getUpcomingEvents();
+  assert.ok(items.every((item) => item.id !== archivedId));
+  const archived = await getUpcomingEventById(archivedId);
+  assert.equal(archived?.title, completedLaunch.name);
+  assert.equal(archived.status, "Launch Successful");
+  assert.equal(archived.officialUrl, "https://www.nasa.gov/events/");
+  assert.equal(items[0].officialUrl, "https://www.jaxa.jp/countdown/index_j.html");
+  assert.equal(await getUpcomingEventById("unknown"), null);
 });
 
 test("uses the source's date precision and shows a countdown for a confirmed launch time", async () => {
@@ -114,6 +137,7 @@ test("opens an Outlook event draft with the published UTC window and escaped lau
   const event = { ...epsilon, title: "試験 & 実証", description: "T-0 < estimated & subject to change\nCheck the source.", location: "内之浦" };
   const times = launchCalendarTimes(event, Date.parse("2026-12-09T00:00:00Z"));
   const url = new URL(outlookLaunchCalendarUrl(event, times));
+  const detail = "https://cosmos-rose-ten.vercel.app/upcoming/" + event.id;
 
   assert.equal(url.origin, "https://outlook.live.com");
   assert.equal(url.pathname, "/calendar/deeplink/compose");
@@ -123,12 +147,12 @@ test("opens an Outlook event draft with the published UTC window and escaped lau
     startdt: "2027-02-01T03:30:00Z",
     enddt: "2027-02-01T08:00:00Z",
     subject: "試験 & 実証",
-    body: "T-0 &lt; estimated &amp; subject to change<br>Check the source.<br><br>https://ll.thespacedevs.com",
+    body: "T-0 &lt; estimated &amp; subject to change<br>Check the source.<br><br>" + detail,
     location: "内之浦"
   });
 });
 
-test("exports calendar text, UTC dates, and UTF-8 line folding for iCalendar and Google", async () => {
+test("calendar exports include the COSMOS details URL and preserve UTF-8 text and UTC dates", async () => {
   const { items: [epsilon] } = await getUpcomingEvents();
   const now = Date.parse("2026-12-09T00:00:00Z");
   const event = {
@@ -140,11 +164,14 @@ test("exports calendar text, UTC dates, and UTF-8 line folding for iCalendar and
   const times = launchCalendarTimes(event, now);
   const file = launchCalendarFile(event, times, now);
   const unfolded = file.replaceAll("\r\n ", "");
+  const detail = "https://cosmos-rose-ten.vercel.app/upcoming/" + event.id;
 
   assert.ok(file.endsWith("END:VCALENDAR\r\n"));
   assert.ok(file.split("\r\n").every((line) => Buffer.byteLength(line) <= 75));
   assert.ok(unfolded.includes(`SUMMARY:${event.title}\r\n`));
-  assert.ok(unfolded.includes("DESCRIPTION:T-0\\, launch\\; watch\\\\listen\\nSecond line\r\n"));
+  assert.ok(unfolded.includes("DESCRIPTION:T-0\\, launch\\; watch\\\\listen\\nSecond line\\n\\n" + detail + "\r\n"));
+  assert.ok(unfolded.includes("URL:" + detail + "\r\n"));
+  assert.ok(unfolded.includes("UID:" + event.id + "@cosmos-rose-ten.vercel.app\r\n"));
   assert.ok(unfolded.includes("LOCATION:内之浦\\, 日本\r\n"));
   assert.ok(unfolded.includes("DTSTAMP:20261209T000000Z\r\nDTSTART:20270201T033000Z\r\nDTEND:20270201T080000Z"));
   const google = new URL(googleLaunchCalendarUrl(event, times));
@@ -152,5 +179,5 @@ test("exports calendar text, UTC dates, and UTF-8 line folding for iCalendar and
   assert.equal(google.searchParams.get("dates"), "20270201T033000Z/20270201T080000Z");
   assert.equal(google.searchParams.get("text"), event.title);
   assert.equal(google.searchParams.get("location"), event.location);
-  assert.match(google.searchParams.get("details"), /https:\/\/ll\.thespacedevs\.com/);
+  assert.equal(google.searchParams.get("details"), event.description + "\n\n" + detail);
 });

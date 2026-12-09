@@ -1,4 +1,4 @@
-import { encodeId } from "@/lib/id";
+import { decodeId, encodeId } from "@/lib/id";
 import { getLastGood, setLastGood } from "@/lib/cache";
 import { fetchCache } from "@/lib/fetchPolicy";
 import type { Agency, EventKind, FetchResult, LaunchWebcast, SourceFetchError, UpcomingEvent } from "@/types/cosmos";
@@ -12,6 +12,10 @@ import type { Agency, EventKind, FetchResult, LaunchWebcast, SourceFetchError, U
 const BASE_URL = "https://ll.thespacedevs.com/2.2.0";
 const CACHE_KEY = "upcoming-events";
 const REVALIDATE_SECONDS = 1800; // launch schedules move slowly; be polite to a free API
+const AGENCY_SCHEDULES: Record<Agency, string> = {
+  NASA: "https://www.nasa.gov/events/",
+  JAXA: "https://www.jaxa.jp/countdown/index_j.html"
+};
 
 function mapAgency(name?: string | null): Agency | undefined {
   const provider = name?.trim().toLowerCase();
@@ -36,6 +40,23 @@ type LaunchVideo = {
   end_time?: string;
 };
 
+type LaunchRecord = {
+  id?: string | null;
+  slug?: string | null;
+  name?: string | null;
+  launch_service_provider?: { name?: string | null };
+  net?: string | null;
+  window_start?: string | null;
+  window_end?: string | null;
+  net_precision?: { abbrev?: string | null };
+  status?: { name?: string | null };
+  mission?: { description?: string | null; type?: string };
+  rocket?: { configuration?: { full_name?: string } };
+  pad?: { name?: string; location?: { name?: string } };
+  image?: string | null;
+  vidURLs?: LaunchVideo[] | null;
+};
+
 function officialWebcasts(videos: LaunchVideo[] | null | undefined): LaunchWebcast[] {
   if (!Array.isArray(videos)) return [];
 
@@ -56,15 +77,43 @@ function officialWebcasts(videos: LaunchVideo[] | null | undefined): LaunchWebca
     .map(({ url, language, endTime }) => ({ url, language, endTime }));
 }
 
-async function fetchLaunches(agencySearch: string): Promise<any[]> {
+async function fetchLaunchData(path: string) {
   const key = process.env.LAUNCH_LIBRARY_API_KEY;
   const headers: Record<string, string> = {};
   if (key) headers.Authorization = `Token ${key}`;
-  const url = `${BASE_URL}/launch/upcoming/?search=${encodeURIComponent(agencySearch)}&limit=15&mode=detailed`;
-  const res = await fetch(url, { headers, ...fetchCache(REVALIDATE_SECONDS), signal: AbortSignal.timeout(8_000) });
+  const res = await fetch(BASE_URL + path, { headers, ...fetchCache(REVALIDATE_SECONDS), signal: AbortSignal.timeout(8_000) });
   if (!res.ok) throw new Error(`Launch Library responded ${res.status}`);
-  const data = await res.json();
+  return res.json();
+}
+
+async function fetchLaunches(agencySearch: Agency): Promise<LaunchRecord[]> {
+  const data = await fetchLaunchData(`/launch/upcoming/?search=${agencySearch}&limit=15&mode=detailed`);
   return data?.results ?? [];
+}
+
+function toEvent(launch: LaunchRecord | null): UpcomingEvent | null {
+  const id = launch?.id ?? launch?.slug;
+  const agency = mapAgency(launch?.launch_service_provider?.name);
+  const timestamp = Date.parse(launch?.net ?? launch?.window_start ?? "");
+  if (!launch || !id || !agency || !Number.isFinite(timestamp)) return null;
+
+  return {
+    id: encodeId(id),
+    title: launch.name ?? "Untitled launch",
+    agency,
+    kind: kindFromName(launch.name ?? "", launch.mission?.type),
+    netDate: new Date(timestamp).toISOString(),
+    datePrecision: launch.net_precision?.abbrev ?? undefined,
+    windowEnd: launch.window_end ?? undefined,
+    status: launch.status?.name ?? "TBD",
+    description:
+      launch.mission?.description ??
+      `${launch.rocket?.configuration?.full_name ?? "Rocket"} launch from ${launch.pad?.name ?? "an undisclosed pad"}.`,
+    officialUrl: AGENCY_SCHEDULES[agency],
+    imageUrl: launch.image ?? undefined,
+    location: [launch.pad?.name, launch.pad?.location?.name].filter(Boolean).join(", "),
+    webcasts: officialWebcasts(launch.vidURLs)
+  };
 }
 
 export async function getUpcomingEvents(): Promise<FetchResult<UpcomingEvent>> {
@@ -77,31 +126,11 @@ export async function getUpcomingEvents(): Promise<FetchResult<UpcomingEvent>> {
       try {
         const launches = await fetchLaunches(agencyQuery);
         for (const launch of launches) {
-          const id = launch.id ?? launch.slug;
-          const agency = mapAgency(launch.launch_service_provider?.name);
-          const timestamp = Date.parse(launch.net ?? launch.window_start);
-          if (!id || !agency || seenIds.has(id) || !Number.isFinite(timestamp)) continue;
+          const event = toEvent(launch);
+          if (!event || seenIds.has(event.id)) continue;
 
-          seenIds.add(id);
-          collected.push({
-            id: encodeId(id),
-            title: launch.name ?? "Untitled launch",
-            agency,
-            kind: kindFromName(launch.name ?? "", launch.mission?.type),
-            netDate: new Date(timestamp).toISOString(),
-            datePrecision: launch.net_precision?.abbrev,
-            windowEnd: launch.window_end ?? undefined,
-            status: launch.status?.name ?? "TBD",
-            description:
-              launch.mission?.description ??
-              `${launch.rocket?.configuration?.full_name ?? "Rocket"} launch from ${launch.pad?.name ?? "an undisclosed pad"}.`,
-            officialUrl: launch.slug
-              ? `https://thespacedevs.com/launch/${launch.slug}`
-              : "https://ll.thespacedevs.com",
-            imageUrl: launch.image,
-            location: [launch.pad?.name, launch.pad?.location?.name].filter(Boolean).join(", "),
-            webcasts: officialWebcasts(launch.vidURLs)
-          });
+          seenIds.add(event.id);
+          collected.push(event);
         }
       } catch {
         errors.push({ agency: agencyQuery });
@@ -123,6 +152,21 @@ export async function getUpcomingEvents(): Promise<FetchResult<UpcomingEvent>> {
 }
 
 export async function getUpcomingEventById(id: string): Promise<UpcomingEvent | null> {
+  if (!/^[\w-]+$/.test(id)) return null;
+
   const { items } = await getUpcomingEvents();
-  return items.find((e) => e.id === id) ?? null;
+  const listed = items.find((event) => event.id === id);
+  if (listed) return listed;
+
+  // A calendar link can be opened after the launch leaves the upcoming feed.
+  if (id.length !== 48) return null;
+  const launchId = decodeId(id);
+  if (!/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(launchId)) return null;
+
+  try {
+    const event = toEvent(await fetchLaunchData(`/launch/${launchId}/`));
+    return event?.id === id ? event : null;
+  } catch {
+    return null;
+  }
 }
