@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { countdownTo } from "@/lib/format";
 import { useLanguage } from "@/components/LanguageProvider";
+import styles from "./ProgramView.module.css";
+
+const READOUT_UNITS = ["days", "hours", "minutes", "seconds"] as const;
 
 export default function CountdownTicker({ netDate, compact = false }: { netDate: string; compact?: boolean }) {
   const { copy } = useLanguage();
@@ -10,36 +13,45 @@ export default function CountdownTicker({ netDate, compact = false }: { netDate:
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
-    setNow(new Date());
-    const interval = setInterval(() => setNow(new Date()), compact ? 60_000 : 1000);
+    const target = Date.parse(netDate);
+    const initial = new Date();
+    setNow(initial);
+    if (initial.getTime() >= target) return;
+
+    const interval = setInterval(() => {
+      const current = new Date();
+      setNow(current);
+      if (current.getTime() >= target) clearInterval(interval);
+    }, compact ? 60_000 : 1000);
     return () => clearInterval(interval);
-  }, [compact]);
+  }, [compact, netDate]);
 
-  // Render a stable, non-ticking placeholder on the server / first paint
-  // to avoid hydration mismatches, then take over client-side.
-  if (!now) {
-    return <span className="font-mono tabular-nums text-cosmos-teal">T&minus;&hellip;</span>;
-  }
-
-  const c = countdownTo(netDate, now);
-  if (c.isPast) {
+  const countdown = now ? countdownTo(netDate, now) : null;
+  if (countdown?.isPast) {
     return <span className="font-mono tabular-nums text-cosmos-muted">{copy.countdown.inProgress}</span>;
   }
 
   if (compact) {
+    if (!countdown) return <span className="font-mono tabular-nums text-cosmos-teal">T&minus;&hellip;</span>;
+
+    const { days, hours, minutes } = countdown;
     return (
       <span className="font-mono tabular-nums text-cosmos-teal">
-        T&minus;{c.days > 0
-          ? `${c.days}${units.days} ${String(c.hours).padStart(2, "0")}${units.hours}`
-          : `${c.hours}${units.hours} ${String(c.minutes).padStart(2, "0")}${units.minutes}`}
+        T&minus;{days > 0
+          ? days + units.days + " " + String(hours).padStart(2, "0") + units.hours
+          : hours + units.hours + " " + String(minutes).padStart(2, "0") + units.minutes}
       </span>
     );
   }
 
   return (
-    <span className="font-mono tabular-nums text-cosmos-teal text-lg">
-      T&minus;{c.days}{units.days} {String(c.hours).padStart(2, "0")}{units.hours} {String(c.minutes).padStart(2, "0")}{units.minutes}{" "}
-      {String(c.seconds).padStart(2, "0")}{units.seconds}
-    </span>
+    <div className={styles.readout} role="timer">
+      {READOUT_UNITS.map((unit) => (
+        <span className={styles.readoutCell} key={unit}>
+          <strong>{countdown ? String(countdown[unit]).padStart(2, "0") : "––"}</strong>
+          <span>{units[unit]}</span>
+        </span>
+      ))}
+    </div>
   );
 }

@@ -92,14 +92,21 @@ const en = {
     readGoogleTranslation: "Read in Japanese via Google Translate"
   },
   missions: {
-    title: "Active & upcoming",
-    description: "Reference profiles for real, publicly documented NASA and JAXA missions. Each links to the agency’s own mission page for the latest status.",
+    title: "Space missions",
+    description: "Explore the spacecraft, observatories, and programs of NASA and JAXA.",
+    spotlight: "Featured mission",
+    nasaAndPartners: "NASA & international partners",
+    jaxa: "JAXA missions",
+    profile: "Mission profile",
     back: "Back to Missions",
     officialSite: "Official website",
     relatedNews: "Related news"
   },
   upcoming: {
     title: "Upcoming launches",
+    next: "Next on the schedule",
+    schedule: "Launch timeline",
+    viewEvent: "View event",
     noLaunches: "No upcoming NASA or JAXA launches listed",
     checkSchedules: "Check back for updates or see NASA’s official events calendar.",
     nasaSchedule: "NASA events calendar",
@@ -109,6 +116,8 @@ const en = {
   event: {
     back: "Back to Upcoming",
     label: "Event",
+    vehicleImage: "Vehicle image",
+    archivePhoto: "Archive photo · Artemis I",
     countdown: "Countdown",
     localDate: "Scheduled date",
     dateUnconfirmed: "Date to be announced",
@@ -315,14 +324,21 @@ const ja: typeof en = {
     readGoogleTranslation: "全文を日本語で読む（Google 翻訳）"
   },
   missions: {
-    title: "進行中・今後のミッション",
-    description: "NASAとJAXAが公開しているミッションの概要です。最新の状況は各ミッションの公式ページでご確認ください。",
+    title: "宇宙ミッション",
+    description: "NASAとJAXAの探査計画、宇宙望遠鏡、ロケットを知る。",
+    spotlight: "注目のミッション",
+    nasaAndPartners: "NASAと国際共同ミッション",
+    jaxa: "JAXAのミッション",
+    profile: "ミッションを見る",
     back: "ミッション一覧に戻る",
     officialSite: "公式サイト",
     relatedNews: "関連ニュース"
   },
   upcoming: {
     title: "今後の打ち上げ予定",
+    next: "次の予定",
+    schedule: "打ち上げタイムライン",
+    viewEvent: "予定の詳細を見る",
     noLaunches: "NASA・JAXAの打ち上げ予定は現在ありません",
     checkSchedules: "最新情報はNASAの公式イベントカレンダーでも確認できます。",
     nasaSchedule: "NASA公式カレンダー",
@@ -332,6 +348,8 @@ const ja: typeof en = {
   event: {
     back: "予定一覧に戻る",
     label: "イベント",
+    vehicleImage: "機体の参考画像",
+    archivePhoto: "資料写真・アルテミスI",
     countdown: "カウントダウン",
     localDate: "打ち上げ予定",
     dateUnconfirmed: "日時未定",

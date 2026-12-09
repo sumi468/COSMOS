@@ -1,76 +1,80 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import PageShell, { SectionHeading } from "@/components/PageShell";
+import LoadingState from "@/components/LoadingState";
+import { MissionStatus } from "@/components/MissionCard";
+import { MissionMedia } from "@/components/ProgramMedia";
 import NewsCard from "@/components/NewsCard";
+import styles from "@/components/ProgramView.module.css";
 import { getMissionBySlug, localizeMission, MISSIONS } from "@/lib/missions";
 import { getAllNews } from "@/lib/news";
 import { getLocalization } from "@/lib/localization";
 
 export function generateStaticParams() {
-  return MISSIONS.map((m) => ({ slug: m.slug }));
+  return MISSIONS.map((mission) => ({ slug: mission.slug }));
 }
 
-export default async function MissionDetailPage({ params }: { params: { slug: string } }) {
+export default function MissionDetailPage({ params }: { params: { slug: string } }) {
   const profile = getMissionBySlug(params.slug);
   if (!profile) notFound();
 
   const { locale, copy } = getLocalization();
   const mission = localizeMission(profile, locale);
 
-  const news = await getAllNews();
-  const nameTokens = profile.name.toLowerCase().split(/\s+/).filter((t) => t.length > 2);
-  const relatedNews = news.items
-    .filter((item) => nameTokens.some((t) => `${item.title} ${item.summary}`.toLowerCase().includes(t)))
-    .slice(0, 5);
-
   return (
     <PageShell>
-      <Link href="/missions" className="text-sm text-cosmos-muted hover:text-cosmos-ink">&larr; {copy.missions.back}</Link>
+      <div className={styles.layout}>
+        <Link href="/missions" className={styles.backLink}><span aria-hidden="true">←</span> {copy.missions.back}</Link>
 
-      <div className="mt-6 max-w-2xl">
-        <div className="eyebrow text-cosmos-accent">{copy.agency[mission.organization]}</div>
-        <h1 className="mt-2.5 editorial-title article-title">{mission.name}</h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-cosmos-ink/90">{mission.description}</p>
-
-        <dl className="mt-6 grid grid-cols-2 gap-4 rounded-2xl border border-cosmos-line bg-cosmos-surface p-5 sm:p-6 text-sm">
-          <div>
-            <dt className="eyebrow text-cosmos-muted">{copy.common.status}</dt>
-            <dd className="mt-1 text-cosmos-ink">{copy.missionStatus[mission.status]}</dd>
-          </div>
-          {mission.target && (
-            <div>
-              <dt className="eyebrow text-cosmos-muted">{copy.common.target}</dt>
-              <dd className="mt-1 text-cosmos-ink">{mission.target}</dd>
+        <div className={styles.split}>
+          <div className={styles.leadCopy}>
+            <div className={styles.meta}>
+              <span className="eyebrow text-cosmos-accent">{copy.agency[mission.organization]}</span>
+              <MissionStatus status={mission.status} label={copy.missionStatus[mission.status]} />
             </div>
-          )}
-          <div>
-            <dt className="eyebrow text-cosmos-muted">{copy.common.organization}</dt>
-            <dd className="mt-1 text-cosmos-ink">{copy.agency[mission.organization]}</dd>
+            <h1 className={"editorial-title " + styles.leadTitle}>{mission.name}</h1>
+            <p className={styles.description}>{mission.description}</p>
+            {mission.target && (
+              <dl className={styles.facts}>
+                <div>
+                  <dt>{copy.common.target}</dt>
+                  <dd>{mission.target}</dd>
+                </div>
+              </dl>
+            )}
+            <a href={mission.officialUrl} target="_blank" rel="noopener noreferrer" className="primary-button motion-control">
+              {copy.missions.officialSite} <span className={"action-arrow " + styles.arrow} aria-hidden="true" />
+            </a>
+            {mission.latestUpdateNote && <p className={styles.sourceNote}>{mission.latestUpdateNote}</p>}
           </div>
-        </dl>
-
-        {mission.latestUpdateNote && (
-          <p className="mt-4 text-sm text-cosmos-muted">{mission.latestUpdateNote}</p>
-        )}
-
-        <a
-          href={mission.officialUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-5 primary-button"
-        >
-          {copy.missions.officialSite} &rarr;
-        </a>
-      </div>
-
-      {relatedNews.length > 0 && (
-        <div className="mt-12 max-w-2xl">
-          <SectionHeading title={copy.missions.relatedNews} />
-          {relatedNews.map((item) => (
-            <NewsCard key={item.id} item={item} />
-          ))}
+          <MissionMedia mission={profile} locale={locale} priority linkCredit />
         </div>
-      )}
+
+        <Suspense fallback={<div className={styles.section}><LoadingState compact /></div>}>
+          <MissionNews name={profile.name} />
+        </Suspense>
+      </div>
     </PageShell>
+  );
+}
+
+async function MissionNews({ name }: { name: string }) {
+  const { copy } = getLocalization();
+  const news = await getAllNews();
+  const nameTokens = name.toLowerCase().split(/\s+/).filter((token) => token.length > 2);
+  const relatedNews = news.items
+    .filter((item) => nameTokens.some((token) => (item.title + " " + item.summary).toLowerCase().includes(token)))
+    .slice(0, 5);
+
+  if (relatedNews.length === 0) return null;
+
+  return (
+    <section className={styles.section}>
+      <SectionHeading title={copy.missions.relatedNews} />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {relatedNews.map((item) => <NewsCard key={item.id} item={item} />)}
+      </div>
+    </section>
   );
 }
