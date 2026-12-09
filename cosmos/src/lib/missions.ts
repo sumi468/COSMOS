@@ -3,6 +3,12 @@ import type { Mission } from "@/types/cosmos";
 
 export type MissionProfile = Mission & {
   ja: Pick<Mission, "name" | "description" | "target" | "latestUpdateNote">;
+  photo?: {
+    src: string;
+    alt: Record<Locale, string>;
+    credit: string;
+    sourceUrl: string;
+  };
 };
 
 // Static reference profiles for real, publicly documented missions. These
@@ -27,6 +33,15 @@ export const MISSIONS: MissionProfile[] = [
       "NASA's program to return astronauts to the Moon and establish long-term lunar exploration, using the SLS rocket and Orion spacecraft as the backbone of the campaign.",
     status: "Upcoming",
     target: "Moon",
+    photo: {
+      src: "/profiles/artemis-orion.webp",
+      alt: {
+        en: "Orion above the Moon with Earth rising in the distance.",
+        ja: "月の上を飛ぶオリオン宇宙船。遠くに地球が昇る。"
+      },
+      credit: "NASA",
+      sourceUrl: "https://images.nasa.gov/details/art001e002092"
+    },
     officialUrl: "https://www.nasa.gov/humans-in-space/artemis/",
     latestUpdateNote: "See the official Artemis page for the current crew, launch date, and mission status."
   },
@@ -44,6 +59,15 @@ export const MISSIONS: MissionProfile[] = [
       "A continuously crewed research laboratory in low Earth orbit, operated jointly by NASA, Roscosmos, ESA, JAXA, and CSA. JAXA contributes and operates the Kibo module and HTV-X resupply vehicle.",
     status: "Active",
     target: "Low Earth Orbit",
+    photo: {
+      src: "/profiles/iss-earth.webp",
+      alt: {
+        en: "The International Space Station and space shuttle Endeavour above Earth.",
+        ja: "地球の上空を飛ぶ国際宇宙ステーションとスペースシャトル・エンデバー。"
+      },
+      credit: "NASA / ESA / Paolo Nespoli",
+      sourceUrl: "https://images.nasa.gov/details/iss027e036673"
+    },
     officialUrl: "https://www.nasa.gov/international-space-station/",
     latestUpdateNote: "See the official ISS page for the current expedition crew and schedule."
   },
@@ -61,6 +85,15 @@ export const MISSIONS: MissionProfile[] = [
       "An infrared space observatory developed with ESA and CSA, studying the earliest galaxies, star and planet formation, and exoplanet atmospheres from the Sun-Earth L2 point.",
     status: "Active",
     target: "Sun-Earth L2",
+    photo: {
+      src: "/profiles/webb-mirror.webp",
+      alt: {
+        en: "Webb’s gold-coated mirror seen from above during assembly.",
+        ja: "組み立て中のウェッブ宇宙望遠鏡を上から見た金色の主鏡。"
+      },
+      credit: "NASA / Goddard / Chris Gunn",
+      sourceUrl: "https://images.nasa.gov/details/GSFC_20171208_Archive_e000368"
+    },
     officialUrl: "https://science.nasa.gov/mission/webb/",
     latestUpdateNote: "See the official Webb mission page for the latest science releases."
   },
@@ -78,6 +111,15 @@ export const MISSIONS: MissionProfile[] = [
       "A visible/ultraviolet/near-infrared space observatory in low Earth orbit, operating since 1990 and still producing new science in partnership with ESA.",
     status: "Active",
     target: "Low Earth Orbit",
+    photo: {
+      src: "/profiles/hubble-orbit.webp",
+      alt: {
+        en: "Hubble in orbit, photographed from space shuttle Atlantis.",
+        ja: "スペースシャトル・アトランティスから撮影した軌道上のハッブル宇宙望遠鏡。"
+      },
+      credit: "NASA",
+      sourceUrl: "https://images.nasa.gov/details/s125e012036"
+    },
     officialUrl: "https://science.nasa.gov/mission/hubble/",
     latestUpdateNote: "See the official Hubble mission page for the latest imagery and findings."
   },
