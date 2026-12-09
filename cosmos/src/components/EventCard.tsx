@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AgencyLabel from "@/components/AgencyLabel";
 import CountdownTicker from "@/components/CountdownTicker";
 import { hasLaunchCountdown, launchDateLabel, launchStatusLabel } from "@/lib/format";
 import { getLocalization } from "@/lib/localization";
@@ -18,7 +19,14 @@ export default function EventCard({ event, timeline = false }: { event: Upcoming
     <Link href={"/upcoming/" + event.id} className={"motion-card event-card group " + layout}>
       {timeline && <p className={dateStyle}>{date}</p>}
       <div className="min-w-0">
-        <p className="eyebrow text-cosmos-accent">{copy.agency[event.agency]} &middot; {copy.eventKind[event.kind]}</p>
+        {timeline ? (
+          <div className={styles.meta}>
+            <AgencyLabel agency={event.agency} />
+            <span className="eyebrow text-cosmos-muted">{copy.eventKind[event.kind]}</span>
+          </div>
+        ) : (
+          <p className="eyebrow text-cosmos-accent">{copy.agency[event.agency]} &middot; {copy.eventKind[event.kind]}</p>
+        )}
         <h3 className="mt-1.5 break-words font-display text-base font-medium leading-snug transition-colors group-hover:text-cosmos-accent">
           {event.title}
         </h3>

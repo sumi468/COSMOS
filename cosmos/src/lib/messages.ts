@@ -98,6 +98,7 @@ const en = {
     nasaAndPartners: "NASA & international partners",
     jaxa: "JAXA missions",
     profile: "Mission profile",
+    officialLogo: (agency: string) => `${agency} official logo`,
     back: "Back to Missions",
     officialSite: "Official website",
     relatedNews: "Related news"
@@ -330,6 +331,7 @@ const ja: typeof en = {
     nasaAndPartners: "NASAと国際共同ミッション",
     jaxa: "JAXAのミッション",
     profile: "ミッションを見る",
+    officialLogo: (agency: string) => `${agency}の公式ロゴを見る`,
     back: "ミッション一覧に戻る",
     officialSite: "公式サイト",
     relatedNews: "関連ニュース"
