@@ -63,6 +63,42 @@
   gap: .45rem .7rem;
 }
 
+.agencyLabel {
+  display: inline-flex;
+  align-items: center;
+  padding: .28rem .47rem .26rem;
+  border: 1px solid rgb(var(--agency-color) / .31);
+  border-radius: .35rem;
+  background: rgb(var(--agency-color) / .09);
+  color: rgb(var(--agency-color));
+  font: 700 .76rem/1 var(--font-display), system-ui, sans-serif;
+  letter-spacing: .095em;
+  white-space: nowrap;
+}
+
+.agencyLabel[data-agency="NASA"] { --agency-color: 172 202 247; }
+.agencyLabel[data-agency="JAXA"] { --agency-color: 240 196 149; }
+:global([data-theme="light"]) .agencyLabel[data-agency="NASA"] { --agency-color: 39 70 113; }
+:global([data-theme="light"]) .agencyLabel[data-agency="JAXA"] { --agency-color: 119 62 32; }
+
+.leadCopy .agencyLabel {
+  padding: .37rem .58rem;
+  font-size: .88rem;
+}
+
+.agencySourceLink {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  color: rgb(var(--cosmos-accent));
+  font-size: .8rem;
+  font-weight: 500;
+}
+
+.agencySourceLink .arrow { display: inline-block; }
+.agencySourceLink:hover { text-decoration: underline; }
+
 .pill {
   display: inline-flex;
   align-items: center;

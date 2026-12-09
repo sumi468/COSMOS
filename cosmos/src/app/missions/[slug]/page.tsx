@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import AgencyLabel from "@/components/AgencyLabel";
 import PageShell, { SectionHeading } from "@/components/PageShell";
 import LoadingState from "@/components/LoadingState";
 import { MissionStatus } from "@/components/MissionCard";
@@ -30,7 +31,7 @@ export default function MissionDetailPage({ params }: { params: { slug: string }
         <div className={styles.split}>
           <div className={styles.leadCopy}>
             <div className={styles.meta}>
-              <span className="eyebrow text-cosmos-accent">{copy.agency[mission.organization]}</span>
+              <AgencyLabel agency={mission.organization} />
               <MissionStatus status={mission.status} label={copy.missionStatus[mission.status]} />
             </div>
             <h1 className={"editorial-title " + styles.leadTitle}>{mission.name}</h1>

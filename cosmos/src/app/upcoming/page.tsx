@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import AgencyLabel from "@/components/AgencyLabel";
 import LoadingState from "@/components/LoadingState";
 import PageShell, { SectionHeading } from "@/components/PageShell";
 import CountdownTicker from "@/components/CountdownTicker";
@@ -90,7 +91,8 @@ function NextLaunch({ event }: { event: UpcomingEvent }) {
       <div className={styles.leadCopy}>
         <p className={styles.kicker}>{copy.upcoming.next}</p>
         <div className={styles.meta}>
-          <span className="eyebrow text-cosmos-muted">{copy.agency[event.agency]} &middot; {copy.eventKind[event.kind]}</span>
+          <AgencyLabel agency={event.agency} />
+          <span className="eyebrow text-cosmos-muted">{copy.eventKind[event.kind]}</span>
           <span className={styles.pill + (countdown ? " text-cosmos-teal" : " text-cosmos-muted")}>
             {launchStatusLabel(event.status, locale)}
           </span>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AgencyLabel from "@/components/AgencyLabel";
 import { MissionMedia } from "@/components/ProgramMedia";
 import { getLocalization } from "@/lib/localization";
 import { localizeMission, type MissionProfile } from "@/lib/missions";
@@ -61,7 +62,7 @@ export default function MissionCard({
       <div className={featured ? styles.leadCopy : styles.tileCopy}>
         {featured && <p className={styles.kicker}>{copy.missions.spotlight}</p>}
         <div className={styles.meta}>
-          <span className="eyebrow text-cosmos-muted">{agency}</span>
+          <AgencyLabel agency={mission.organization} />
           <MissionStatus status={status} label={statusLabel} />
         </div>
         <Heading id={titleId} className={featured ? "editorial-title " + styles.leadTitle : styles.tileTitle}>{name}</Heading>

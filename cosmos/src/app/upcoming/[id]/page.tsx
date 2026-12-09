@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import AgencyLabel from "@/components/AgencyLabel";
 import PageShell from "@/components/PageShell";
 import CountdownTicker from "@/components/CountdownTicker";
 import LaunchArtwork from "@/components/LaunchArtwork";
@@ -25,7 +26,8 @@ export default async function EventDetailPage({ params }: { params: { id: string
         <div className={styles.split}>
           <div className={styles.leadCopy}>
             <div className={styles.meta}>
-              <span className="eyebrow text-cosmos-accent">{copy.agency[event.agency]} &middot; {copy.eventKind[event.kind]}</span>
+              <AgencyLabel agency={event.agency} />
+              <span className="eyebrow text-cosmos-muted">{copy.eventKind[event.kind]}</span>
               <span className={styles.pill + (countdown ? " text-cosmos-teal" : " text-cosmos-muted")}>
                 {launchStatusLabel(event.status, locale)}
               </span>
