@@ -60,7 +60,7 @@ const fetch = async (url) => {
 ));
 const formatUrl = await summaryModule("lib/format.ts", resolveLib);
 const { launchDateLabel, hasLaunchCountdown } = await import(formatUrl);
-const { googleLaunchCalendarUrl, launchCalendarFile, launchCalendarTimes } = await import(
+const { googleLaunchCalendarUrl, launchCalendarFile, launchCalendarTimes, outlookLaunchCalendarUrl } = await import(
   await summaryModule("lib/launchCalendar.ts", (source) => source.replaceAll('"@/lib/format"', JSON.stringify(formatUrl)))
 );
 
@@ -97,14 +97,35 @@ test("exports only future confirmed launches and uses the actual launch window",
   const { items: [epsilon, artemis] } = await getUpcomingEvents();
   const now = Date.parse("2026-12-09T00:00:00Z");
 
-  assert.deepEqual(launchCalendarTimes(epsilon, now), { start: "20270201T033000Z", end: "20270201T080000Z" });
+  assert.deepEqual(launchCalendarTimes(epsilon, now), {
+    start: Date.parse("2027-02-01T03:30:00Z"), end: Date.parse("2027-02-01T08:00:00Z")
+  });
   assert.deepEqual(launchCalendarTimes({ ...epsilon, windowEnd: undefined }, now), {
-    start: "20270201T033000Z", end: "20270201T040000Z"
+    start: Date.parse("2027-02-01T03:30:00Z"), end: Date.parse("2027-02-01T04:00:00Z")
   });
   assert.equal(launchCalendarTimes(artemis, now), null);
   assert.equal(launchCalendarTimes({ ...epsilon, status: "Hold" }, now), null);
   assert.equal(launchCalendarTimes({ ...epsilon, netDate: "unknown" }, now), null);
   assert.equal(launchCalendarTimes(epsilon, Date.parse(epsilon.netDate)), null);
+});
+
+test("opens an Outlook event draft with the published UTC window and escaped launch details", async () => {
+  const { items: [epsilon] } = await getUpcomingEvents();
+  const event = { ...epsilon, title: "試験 & 実証", description: "T-0 < estimated & subject to change\nCheck the source.", location: "内之浦" };
+  const times = launchCalendarTimes(event, Date.parse("2026-12-09T00:00:00Z"));
+  const url = new URL(outlookLaunchCalendarUrl(event, times));
+
+  assert.equal(url.origin, "https://outlook.live.com");
+  assert.equal(url.pathname, "/calendar/deeplink/compose");
+  assert.deepEqual(Object.fromEntries(url.searchParams), {
+    path: "/calendar/action/compose",
+    rru: "addevent",
+    startdt: "2027-02-01T03:30:00Z",
+    enddt: "2027-02-01T08:00:00Z",
+    subject: "試験 & 実証",
+    body: "T-0 &lt; estimated &amp; subject to change<br>Check the source.<br><br>https://ll.thespacedevs.com",
+    location: "内之浦"
+  });
 });
 
 test("exports calendar text, UTC dates, and UTF-8 line folding for iCalendar and Google", async () => {
