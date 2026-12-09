@@ -332,6 +332,99 @@
 .countdown { width: min(100%, 28rem); }
 .countdown > p { margin-block-end: .5rem; }
 
+.launchActions,
+.launchLinks {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: .45rem .9rem;
+}
+
+.launchActions { width: 100%; }
+
+.launchLinks {
+  width: 100%;
+  row-gap: 0;
+}
+
+.playIcon {
+  width: .65rem;
+  height: .7rem;
+  background: currentColor;
+  clip-path: polygon(12% 0, 100% 50%, 12% 100%);
+}
+
+.calendarOptions { max-width: 100%; }
+
+.calendarOptions summary {
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+}
+
+.calendarOptions summary::-webkit-details-marker { display: none; }
+.calendarOptions summary svg { flex: none; }
+
+.calendarButton {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+  padding: .65rem .95rem;
+  border: 1px solid rgb(var(--cosmos-line));
+  border-radius: 999px;
+  background: rgb(var(--cosmos-surface));
+  color: rgb(var(--cosmos-ink));
+  font-size: .875rem;
+  font-weight: 500;
+}
+
+.calendarButton:hover { border-color: rgb(var(--cosmos-accent)); }
+
+.calendarChevron {
+  width: .38rem;
+  height: .38rem;
+  margin-inline: .2rem .12rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.calendarOptions[open] .calendarChevron { transform: translateY(1px) rotate(225deg); }
+
+.calendarPanel {
+  width: 100%;
+  max-width: 21rem;
+  margin-top: .55rem;
+  padding: .35rem .75rem .65rem;
+  border: 1px solid rgb(var(--cosmos-line));
+  border-radius: .75rem;
+  background: rgb(var(--cosmos-surface));
+  overflow-wrap: anywhere;
+}
+
+.calendarPanel a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  min-height: 44px;
+  color: rgb(var(--cosmos-accent));
+  font-size: .81rem;
+  font-weight: 500;
+}
+
+.calendarPanel a + a { border-top: 1px solid rgb(var(--cosmos-line)); }
+.calendarPanel a:hover { text-decoration: underline; }
+.downloadIcon { flex: none; font-size: 1rem; }
+
+.calendarPanel p {
+  margin-block: .45rem .15rem;
+  color: rgb(var(--cosmos-muted));
+  font-size: .75rem;
+  line-height: 1.5;
+}
+
 .readout {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
