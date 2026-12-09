@@ -133,7 +133,10 @@ const en = {
     jaxaChannel: "JAXA official channel",
     addToCalendar: "Add to calendar",
     googleCalendar: "Google Calendar",
-    calendarFile: "Apple Calendar / Outlook (.ics)",
+    appleCalendar: "Apple Calendar",
+    calendarWebAction: "Open in browser",
+    calendarFileAction: "Download .ics file",
+    outlookCalendarFile: "Download .ics for Outlook",
     calendarNote: "Your calendar saves the time shown now. Check COSMOS for schedule changes.",
     inProgress: "In progress / TBD",
     units: { days: "D", hours: "H", minutes: "M", seconds: "S" }
@@ -373,7 +376,10 @@ const ja: typeof en = {
     jaxaChannel: "JAXA公式チャンネル",
     addToCalendar: "カレンダーに追加",
     googleCalendar: "Google カレンダー",
-    calendarFile: "Appleカレンダー・Outlook（.ics）",
+    appleCalendar: "Appleカレンダー",
+    calendarWebAction: "Webで開く",
+    calendarFileAction: ".icsファイルをダウンロード",
+    outlookCalendarFile: "Outlook用の .ics をダウンロード",
     calendarNote: "追加時点の打ち上げ時刻を保存します。最新の時刻はCOSMOSで確認できます。",
     inProgress: "進行中・予定未定",
     units: { days: "日", hours: "時間", minutes: "分", seconds: "秒" }

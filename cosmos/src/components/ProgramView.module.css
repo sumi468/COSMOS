@@ -348,10 +348,18 @@
 }
 
 .playIcon {
+  flex: none;
   width: .65rem;
   height: .7rem;
   background: currentColor;
   clip-path: polygon(12% 0, 100% 50%, 12% 100%);
+}
+
+.webcastPlatform {
+  padding-inline-start: .42rem;
+  border-inline-start: 1px solid currentColor;
+  font-size: .69rem;
+  font-weight: 500;
 }
 
 .calendarOptions { max-width: 100%; }
@@ -393,33 +401,83 @@
 .calendarOptions[open] .calendarChevron { transform: translateY(1px) rotate(225deg); }
 
 .calendarPanel {
-  width: 100%;
-  max-width: 21rem;
+  width: min(100%, 21rem);
   margin-top: .55rem;
-  padding: .35rem .75rem .65rem;
+  padding: .35rem .45rem .65rem;
   border: 1px solid rgb(var(--cosmos-line));
   border-radius: .75rem;
   background: rgb(var(--cosmos-surface));
   overflow-wrap: anywhere;
 }
 
-.calendarPanel a {
+.calendarRow {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .5rem;
-  min-height: 44px;
-  color: rgb(var(--cosmos-accent));
-  font-size: .81rem;
-  font-weight: 500;
+  min-width: 0;
 }
 
-.calendarPanel a + a { border-top: 1px solid rgb(var(--cosmos-line)); }
-.calendarPanel a:hover { text-decoration: underline; }
-.downloadIcon { flex: none; font-size: 1rem; }
+.calendarRow + .calendarRow { border-top: 1px solid rgb(var(--cosmos-line)); }
+
+.calendarChoice {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .6rem;
+  min-height: 54px;
+  padding: .35rem .46rem;
+  border-radius: .45rem;
+  color: rgb(var(--cosmos-ink));
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+.calendarChoice:hover,
+.outlookDownload:hover { background: rgb(var(--cosmos-accent) / .09); }
+
+.calendarProviderIcon {
+  display: grid;
+  width: 2.05rem;
+  height: 2.05rem;
+  place-items: center;
+  border: 1px solid rgb(var(--provider-ink) / .3);
+  border-radius: .58rem;
+  background: rgb(var(--provider-ink) / .12);
+  color: rgb(var(--provider-ink));
+}
+
+.calendarProviderIcon[data-provider="google"] { --provider-ink: 137 214 185; }
+.calendarProviderIcon[data-provider="apple"] { --provider-ink: 247 181 155; }
+.calendarProviderIcon[data-provider="outlook"] { --provider-ink: 162 202 249; }
+:global([data-theme="light"]) .calendarProviderIcon[data-provider="google"] { --provider-ink: 30 105 82; }
+:global([data-theme="light"]) .calendarProviderIcon[data-provider="apple"] { --provider-ink: 150 64 35; }
+:global([data-theme="light"]) .calendarProviderIcon[data-provider="outlook"] { --provider-ink: 39 78 135; }
+
+.calendarProviderText small {
+  display: block;
+  margin-top: .1rem;
+  color: rgb(var(--cosmos-muted));
+  font-size: .7rem;
+  font-weight: 400;
+}
+
+.outlookDownload {
+  display: grid;
+  width: 44px;
+  min-height: 44px;
+  place-items: center;
+  align-self: center;
+  border: 1px solid rgb(var(--cosmos-line));
+  border-radius: .45rem;
+}
+
+.calendarChoice > .arrow { display: inline-block; }
+.calendarChoice > .arrow,
+.downloadIcon { color: rgb(var(--cosmos-accent)); }
+.downloadIcon { font-size: 1.1rem; }
 
 .calendarPanel p {
-  margin-block: .45rem .15rem;
+  margin: .45rem .46rem .15rem;
   color: rgb(var(--cosmos-muted));
   font-size: .75rem;
   line-height: 1.5;
